@@ -1,0 +1,10 @@
+---
+- name: Prepare Containers
+  hosts: all
+  tasks:
+    - name: Prepare packages
+      become: true
+      ansible.builtin.apt:
+        name:
+          - python3-debian
+        update_cache: true

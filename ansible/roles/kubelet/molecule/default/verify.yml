@@ -1,0 +1,80 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Load kubelet defaults
+      ansible.builtin.include_vars:
+        file: "../../defaults/main.yml"
+
+    - name: Get repo package facts
+      ansible.builtin.package_facts:
+        manager: apt
+      failed_when: false
+
+    - name: Check required repo packages
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.packages[item] is defined
+        fail_msg: "Package {{ item }} is missing"
+        success_msg: "Package {{ item }} is installed"
+      loop: "{{ kubelet_packages }}"
+
+    - name: Check kubernetes.sources file status
+      ansible.builtin.stat:
+        path: /etc/apt/sources.list.d/kubernetes.sources
+      register: k8s_repo_file
+      failed_when: false
+
+    - name: Check repo file exists
+      ansible.builtin.assert:
+        that:
+          -  "{{ 'k8s_repo_file.stat.exists' if  kubelet_add_repo | bool else 'not k8s_repo_file.stat.exists' }}"
+        fail_msg: "{{ 'Missing kubernetes.sources file!' if  kubelet_add_repo | bool else 'Find kubernetes.sources file!' }}"
+        success_msg: "{{ 'kubernetes.sources file on the right place!' if  kubelet_add_repo | bool else 'Clean from kubernetes.sources file! All good!' }}"
+
+    - name: Check kubelet package
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.packages[item] is defined
+        fail_msg: "Package {{ item }} is missing"
+        success_msg: "Package {{ item }} is installed"
+      loop:
+        - kubelet
+
+    - name: Get list hold packages
+      ansible.builtin.command: apt-mark showhold
+      register: hold_packages
+      failed_when: false
+
+    - name: Check kubelet is hold
+      ansible.builtin.assert:
+        that:
+          - "'kubelet' {{ 'in' if  kubelet_package_hold | bool else 'not in'}} hold_packages.stdout_lines"
+        fail_msg: "{{ 'kubelet is unhold! Needs to hold!' if  kubelet_package_hold | bool else 'kubelet is hold! Needs to unhold!' }}"
+        success_msg: "{{ 'kubelet is hold! All good!' if  kubelet_package_hold | bool else 'kubelet is unhold! All good!' }}"
+
+    - name: Get kubelet systemd enabled/disabled state
+      ansible.builtin.command: systemctl is-enabled kubelet
+      register: kubelet_abled_state
+      failed_when: false
+
+    - name: Check kubelet enabled/disabled state
+      ansible.builtin.assert:
+        that:
+          - "kubelet_abled_state.stdout == ('enabled' if kubelet_systemd_enabled | bool else 'disabled')"
+        fail_msg: "{{ 'kubelet.service is disabled! Needs to enable!' if  kubelet_systemd_enabled | bool else 'kubelet.service is enabled! Needs to disable!' }}"
+        success_msg: "{{ 'kubelet.service is enabled! All good!' if  kubelet_systemd_enabled | bool else 'kubelet.service is disabled! All good!' }}"
+
+    - name: Get kubelet systemd status
+      ansible.builtin.command: systemctl is-active kubelet
+      register: kubelet_now_status
+      failed_when: false
+
+    - name: Check kubelet now status
+      ansible.builtin.assert:
+        that:
+          - (kubelet_systemd_state == 'started' and kubelet_now_status.stdout in ['active', 'activating']) or
+            (kubelet_systemd_state == 'stopped' and kubelet_now_status.stdout in ['inactive', 'failed'])
+        fail_msg: "Something wrong happened to kubelet.service: {{ kubelet_now_status.stdout }}"
+        success_msg: "kubelet.service running into systemd! All good!"

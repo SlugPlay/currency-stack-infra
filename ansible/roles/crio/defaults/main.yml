@@ -1,0 +1,16 @@
+---
+# Variables for setup install
+crio_version: "v1.32"
+crio_repo_release_type: "stable"
+
+crio_add_repo: true
+
+crio_systemd_enabled: true
+crio_systemd_state: "started"
+
+# Variables for best practice
+crio_repo_url: "https://download.opensuse.org/repositories/isv:/cri-o:/{{ crio_repo_release_type }}:/{{ crio_version }}/deb/"
+crio_key_url: "https://download.opensuse.org/repositories/isv:/cri-o:/{{ crio_repo_release_type }}:/{{ crio_version }}/deb/Release.key"
+
+crio_packages:
+  - "software-properties-common"

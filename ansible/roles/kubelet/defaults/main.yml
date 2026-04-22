@@ -1,0 +1,19 @@
+---
+# Variables for setup install
+kubelet_version: "v1.32"
+kubelet_repo_release_type: "stable"
+
+kubelet_add_repo: true
+
+kubelet_package_hold: true
+
+kubelet_systemd_enabled: true
+kubelet_systemd_state: "started"
+
+# Variables for best practice
+kubelet_repo_url: "https://pkgs.k8s.io/core:/{{ kubelet_repo_release_type }}:/{{ kubelet_version }}/deb/"
+kubelet_key_url: "https://pkgs.k8s.io/core:/{{ kubelet_repo_release_type }}:/{{ kubelet_version }}/deb/Release.key"
+
+kubelet_packages:
+  - "apt-transport-https"
+  - "ca-certificates"

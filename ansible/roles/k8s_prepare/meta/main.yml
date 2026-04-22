@@ -1,0 +1,12 @@
+galaxy_info:
+  role_name: k8s_prepare
+  namespace: m-nasonov
+  author: m.nasonov
+  description: role for installing k8s_prepare
+  license: license (GPL-2.0-or-later, MIT, etc)
+  min_ansible_version: 2.2
+
+  galaxy_tags: []
+
+dependencies: []
+

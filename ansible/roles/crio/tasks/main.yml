@@ -1,0 +1,44 @@
+---
+# tasks file for crio
+- name: Installing repository dependencies
+  become: true
+  ansible.builtin.apt:
+    name: "{{ crio_packages }}"
+    update_cache: true
+
+- name: Add/Remove CRI-O repository.
+  become: true
+  ansible.builtin.deb822_repository:
+    name: "cri-o"
+    types: "deb"
+    uris: "{{ crio_repo_url }}"
+    signed_by: "{{ crio_key_url }}"
+    suites: "/"
+    state: "{{ 'present' if crio_add_repo | bool else 'absent' }}"
+
+- name: Installing CRI-O
+  become: true
+  ansible.builtin.apt:
+    name:
+      - cri-o
+    update_cache: true
+
+- name: Systemd CRI-O enable/disable
+  become: true
+  ansible.builtin.systemd_service:
+    name: crio
+    enabled: "{{ crio_systemd_enabled }}"
+    daemon_reload: true
+
+- name: Wait 5 sec for starting CRI-O
+  ansible.builtin.pause:
+    seconds: 5
+  when: crio_systemd_enabled | bool
+
+- name: Systemd CRI-O start/stop
+  become: true
+  ansible.builtin.systemd_service:
+    name: crio
+    state: "{{ crio_systemd_state }}"
+    daemon_reload: true
+  when: crio_systemd_enabled | bool

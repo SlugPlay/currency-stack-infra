@@ -1,0 +1,5 @@
+---
+# defaults file for k8s_prepare
+set_swap_off: true
+
+set_ip_forwarding: true

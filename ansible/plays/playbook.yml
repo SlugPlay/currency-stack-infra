@@ -1,0 +1,7 @@
+- name: test-playbook
+  hosts: master
+  roles:
+    - role: k8s_prepare
+    - role: crio
+    - role: kubelet
+    - role: kubeadm

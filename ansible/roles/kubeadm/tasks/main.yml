@@ -1,0 +1,30 @@
+---
+# tasks file for kubeadm
+- name: Installing repository dependencies
+  become: true
+  ansible.builtin.apt:
+    name: "{{ kubeadm_packages }}"
+    update_cache: true
+
+- name: Add/Remove kubernetes repository.
+  become: true
+  ansible.builtin.deb822_repository:
+    name: "kubernetes"
+    types: "deb"
+    uris: "{{ kubeadm_repo_url }}"
+    signed_by: "{{ kubeadm_key_url }}"
+    suites: "/"
+    state: "{{ 'present' if kubeadm_add_repo | bool else 'absent' }}"
+
+- name: Installing kubeadm
+  become: true
+  ansible.builtin.apt:
+    name:
+      - kubeadm
+    update_cache: true
+
+- name: Hold version of kubeadm
+  become: true
+  ansible.builtin.dpkg_selections:
+    name: kubeadm
+    selection: "{{ 'hold' if kubeadm_package_hold | bool else 'unhold' }}"

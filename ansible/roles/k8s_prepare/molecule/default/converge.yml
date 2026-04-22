@@ -1,0 +1,7 @@
+---
+- name: Converge
+  hosts: all
+  tasks:
+    - name: "Include k8s_prepare"
+      include_role:
+        name: "k8s_prepare"
