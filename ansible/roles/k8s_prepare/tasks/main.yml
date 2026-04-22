@@ -1,0 +1,30 @@
+---
+# tasks file for k8s_prepare
+- name: Disable/Reenable SWAP in fstab
+  become: true
+  ansible.builtin.replace:
+    path: /etc/fstab
+    regexp: "{{ '^([^#].*?\\sswap\\s+sw\\s+.*)$' if set_swap_off | bool else '^# (.+?\\sswap\\s+sw\\s+.*)$' }}"
+    replace: "{{ '# \\1' if set_swap_off | bool else '\\1' }}"
+  register: fstab_swap
+
+- name: Disable/Enable SWAP in current session
+  become: true
+  command: "{{ 'swapoff -a' if set_swap_off | bool else 'swapon -a' }}"
+  when: fstab_swap.changed
+  changed_when: true
+
+- name: Enable/Disable IP forwarding
+  become: true
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_forward
+    value: "{{ '1' if set_ip_forwarding | bool else '0' }}"
+    sysctl_set: true
+
+- name: Load br_netfilter into kernel
+  become: true
+  community.general.modprobe:
+    name: br_netfilter
+    state: present
+    persistent: present
+  when: ansible_virtualization_type != 'docker'

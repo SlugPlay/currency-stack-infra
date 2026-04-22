@@ -1,0 +1,4 @@
+todo*
+.venv
+.ansible
+.yamllint

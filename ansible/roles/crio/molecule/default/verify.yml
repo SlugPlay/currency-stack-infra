@@ -1,0 +1,68 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Load crio defaults
+      ansible.builtin.include_vars:
+        file: "../../defaults/main.yml"
+
+    - name: Get repo package facts
+      ansible.builtin.package_facts:
+        manager: apt
+      failed_when: false
+
+    - name: Check required repo packages
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.packages[item] is defined
+        fail_msg: "Package {{ item }} is missing"
+        success_msg: "Package {{ item }} is installed"
+      loop: "{{ crio_packages }}"
+
+    - name: Check crio.sources file status
+      ansible.builtin.stat:
+        path: /etc/apt/sources.list.d/cri-o.sources
+      register: crio_repo_file
+      failed_when: false
+
+    - name: Check repo file exists
+      ansible.builtin.assert:
+        that:
+          -  "{{ 'crio_repo_file.stat.exists' if  crio_add_repo | bool else 'not crio_repo_file.stat.exists' }}"
+        fail_msg: "{{ 'Missing cri-o.sources file!' if  crio_add_repo | bool else 'Find cri-o.sources file!' }}"
+        success_msg: "{{ 'cri-o.sources file on the right place!' if  crio_add_repo | bool else 'Clean from cri-o.sources file! All good!' }}"
+
+    - name: Check crio package
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.packages[item] is defined
+        fail_msg: "Package {{ item }} is missing"
+        success_msg: "Package {{ item }} is installed"
+      loop:
+        - cri-o
+
+    - name: Get crio systemd enabled/disabled state
+      ansible.builtin.command: systemctl is-enabled crio
+      register: crio_abled_state
+      failed_when: false
+
+    - name: Check crio enabled/disabled state
+      ansible.builtin.assert:
+        that:
+          - "crio_abled_state.stdout == ('enabled' if crio_systemd_enabled | bool else 'disabled')"
+        fail_msg: "{{ 'cri-o.service is disabled! Needs to enable!' if  crio_systemd_enabled | bool else 'cri-o.service is enabled! Needs to disable!' }}"
+        success_msg: "{{ 'cri-o.service is enabled! All good!' if  crio_systemd_enabled | bool else 'cri-o.service is disabled! All good!' }}"
+
+    - name: Get crio systemd status
+      ansible.builtin.command: systemctl is-active crio
+      register: crio_now_status
+      failed_when: false
+
+    - name: Check crio now status
+      ansible.builtin.assert:
+        that:
+          - (crio_systemd_state == 'started' and crio_now_status.stdout in ['active', 'activating']) or
+            (crio_systemd_state == 'stopped' and crio_now_status.stdout in ['inactive', 'failed'])
+        fail_msg: "Something wrong happened to cri-o.service: {{ crio_now_status.stdout }}"
+        success_msg: "cri-o.service running into systemd! All good!"

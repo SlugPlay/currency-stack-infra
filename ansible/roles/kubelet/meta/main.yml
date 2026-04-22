@@ -1,0 +1,11 @@
+galaxy_info:
+  role_name: kubelet
+  namespace: m-nasonov
+  author: m.nasonov
+  description: role for installing kubelet
+  license: license (GPL-2.0-or-later, MIT, etc)
+  min_ansible_version: 2.2
+
+  galaxy_tags: []
+
+dependencies: []
