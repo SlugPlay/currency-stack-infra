@@ -1,0 +1,72 @@
+---
+dependency:
+  name: galaxy
+
+driver:
+  name: vagrant
+  provider:
+    name: libvirt
+
+lint: |
+  set -e
+  yamllint .
+  ansible-lint .
+
+platforms:
+  - name: master-01
+    box: generic/debian12
+    memory: 2048
+    cpus: 2
+    interfaces:
+      - auto_config: true
+        network_name: private_network
+        type: static
+        ip: "10.0.0.10"
+    groups:
+      - masters
+
+  - name: worker-01
+    box: generic/debian12
+    memory: 2048
+    cpus: 2
+    interfaces:
+      - auto_config: true
+        network_name: private_network
+        type: static
+        ip: "10.0.0.11"
+    groups:
+      - workers
+
+  - name: worker-02
+    box: generic/debian12
+    memory: 2048
+    cpus: 2
+    interfaces:
+      - auto_config: true
+        network_name: private_network
+        type: static
+        ip: "10.0.0.12"
+    groups:
+      - workers
+
+
+provisioner:
+  name: ansible
+  inventory:
+    links:
+      group_vars: "../../inventory/group_vars"
+    hosts:
+      masters:
+        hosts:
+          master-01: {}
+      workers:
+        hosts:
+          worker-01: {}
+          worker-02: {}
+  lint:
+    name: ansible-lint
+  env:
+    ANSIBLE_ROLES_PATH: "../../roles"
+
+verifier:
+  name: ansible

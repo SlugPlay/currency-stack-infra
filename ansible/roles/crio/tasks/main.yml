@@ -15,6 +15,11 @@
     signed_by: "{{ crio_key_url }}"
     suites: "/"
     state: "{{ 'present' if crio_add_repo | bool else 'absent' }}"
+  environment:
+    HTTP_PROXY: "{{ http_proxy | default('')  }}"
+    HTTPS_PROXY: "{{ https_proxy | default('')  }}"
+  retries: 5
+  delay: 5
 
 - name: Installing CRI-O
   become: true
@@ -22,6 +27,11 @@
     name:
       - cri-o
     update_cache: true
+  environment:
+    HTTP_PROXY: "{{ http_proxy | default('')  }}"
+    HTTPS_PROXY: "{{ https_proxy | default('')  }}"
+  retries: 5
+  delay: 5
 
 - name: Systemd CRI-O enable/disable
   become: true

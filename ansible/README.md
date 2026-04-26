@@ -102,3 +102,12 @@ Jinja2                    3.1.6
 molecule                  5.1.0
 molecule-docker           2.1.0
 ```
+
+
+
+
+короче proxy через env закидывается в groupvars
+где указаны proxy (group_vars и molecule)
+2 вида тестирования:
+- общее (корень)
+- роли (папка роли)

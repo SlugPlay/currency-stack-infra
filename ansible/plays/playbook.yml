@@ -1,7 +1,11 @@
 - name: test-playbook
-  hosts: master
-  roles:
-    - role: k8s_prepare
-    - role: crio
-    - role: kubelet
-    - role: kubeadm
+  hosts: all
+  # roles:
+  #   - role: k8s_prepare
+  #   - role: crio
+  #   - role: kubelet
+  #   - role: kubeadm
+  tasks:
+    - name: Debug proxy vars
+      debug:
+        msg: "http_proxy='{{ http_proxy }}' https_proxy='{{ https_proxy }}'"

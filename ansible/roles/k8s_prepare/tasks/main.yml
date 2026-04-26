@@ -14,17 +14,19 @@
   when: fstab_swap.changed
   changed_when: true
 
-- name: Enable/Disable IP forwarding
-  become: true
-  ansible.posix.sysctl:
-    name: net.ipv4.ip_forward
-    value: "{{ '1' if set_ip_forwarding | bool else '0' }}"
-    sysctl_set: true
-
-- name: Load br_netfilter into kernel
+- name: Load modules into kernel
   become: true
   community.general.modprobe:
-    name: br_netfilter
-    state: present
-    persistent: present
+    name: "{{ item.name }}"
+    state: "{{ item.state }}"
+    persistent: "{{ item.persistent }}"
+  loop: "{{ set_kernel_modules }}"
   when: ansible_virtualization_type != 'docker'
+
+- name: Enable/Disable sysctl params
+  become: true
+  ansible.posix.sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value | default('0') }}"
+    sysctl_set: true
+  loop: "{{ set_sysctl_params }}"
