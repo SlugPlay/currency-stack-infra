@@ -1,0 +1,89 @@
+---
+# tasks file for k8s_start
+- name: Get user home path
+  ansible.builtin.command: "echo '{{ ansible_env.HOME }}'"
+  register: user_home_path
+  when: "'masters' in group_names"
+
+- name: Adding default_capabilities for CRI-O
+  become: true
+  ansible.builtin.copy:
+    src: 20-default-caps.conf
+    dest: /etc/crio/crio.conf.d/20-default-caps.conf
+    mode: '0644'
+
+- name: Restart CRI-O
+  become: true
+  ansible.builtin.systemd:
+    name: crio.service
+    state: restarted
+    daemon_reload: yes
+
+- name: Initialize k8s cluster
+  become: true
+  ansible.builtin.command: "kubeadm init --pod-network-cidr=192.168.0.0/16 --service-cidr=10.96.0.0/12"
+  failed_when: false
+  when: "'masters' in group_names"
+
+- name: Get kubeadm join command
+  become: true
+  ansible.builtin.command: "kubeadm token create --print-join-command"
+  register: kubeadm_join_result
+  when: "'masters' in group_names"
+
+- name: Set fact
+  ansible.builtin.set_fact:
+    kubeadm_join_command: "{{ kubeadm_join_result.stdout }}"
+  when: "'masters' in group_names"
+
+
+- name: Get kubectl config
+  block:
+    - name: Create .kube directory
+      file:
+        path: $HOME/.kube
+        state: directory
+        mode: 0755
+
+    - name: Copy admin.conf to User's kube config
+      become: true
+      copy:
+        src: /etc/kubernetes/admin.conf
+        dest: "{{ user_home_path.stdout }}/.kube/config"
+        remote_src: yes
+  when: "'masters' in group_names"
+
+- name: Install CNI Plugin - Calico
+  block:
+    - name: Install Tigera Operator
+      ansible.builtin.command: "kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.31.5/manifests/tigera-operator.yaml"
+
+    - name: Install Calico
+      ansible.builtin.command: "kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.31.5/manifests/custom-resources.yaml"
+      retries: 10
+      delay: 5
+
+    - name: Wait until Calico is up and ready
+      ansible.builtin.shell: kubectl get tigerastatus | awk 'NR>1' | awk '{if ($2 == "True") count++} END {if (NR == count) exit 0; else exit 1}'
+      register: calico_status
+      until: calico_status.rc == 0
+      retries: 60
+      delay: 10
+  when: "'masters' in group_names"
+
+- name: Untaunt control-plane node
+  ansible.builtin.command: "kubectl taint nodes --all node-role.kubernetes.io/control-plane-"
+  failed_when: false
+  when: "'masters' in group_names"
+
+- name: Join workers to cluster
+  become: true
+  ansible.builtin.command: "{{ hostvars['master-01'].kubeadm_join_command }}"
+  when: "'workers' in group_names"
+
+- name: Label workers
+  ansible.builtin.command: "kubectl label node {{ item }} node-role.kubernetes.io/worker="
+  loop:
+    - worker-01
+    - worker-02
+  when: "'masters' in group_names"
