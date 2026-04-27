@@ -2,7 +2,7 @@
 # Variables for setup install
 cps_untaunt_control_plane: true
 
-cps_users_homes:
+cps_users:
 - "{{ true_username.stdout }}"
 - "master"
 

@@ -50,7 +50,7 @@
         mode: 0755
         owner: "{{ item }}"
         group: "{{ item }}"
-      loop: "{{ cps_users_homes }}"
+      loop: "{{ cps_users }}"
 
     - name: Copy admin.conf to User's kube config
       become: true
@@ -60,7 +60,7 @@
         remote_src: yes
         owner: "{{ item }}"
         group: "{{ item }}"
-      loop: "{{ cps_users_homes }}"
+      loop: "{{ cps_users }}"
   ignore_errors: true
 
 

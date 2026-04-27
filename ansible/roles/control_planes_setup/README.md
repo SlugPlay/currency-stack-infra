@@ -1,38 +1,33 @@
-Role Name
-=========
+# control_plane_setup
 
-A brief description of the role goes here.
+## Переменные
 
-Requirements
-------------
+### Установка
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+| Переменная | Тип | По умолчанию | Описание |
+|---|---|---|---|
+| `cps_untaunt_control_plane` | bool | `true` | Снять/Оставить taint `node-role.kubernetes.io/control-plane` с control plane ноды. |
+| `cps_users` | list | `["{{ true_username.stdout }}", "master"]` | Список пользователей, для которых будет настроен kubeconfig. |
 
-Role Variables
---------------
+### Сетевые настройки
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+| Переменная | Тип | По умолчанию | Описание |
+|---|---|---|---|
+| `cps_init_pod_cidr` | string | `"192.168.0.0/16"` | CIDR подсети для Pod-ов, передаётся в `--pod-network-cidr` при `kubeadm init`. |
+| `cps_init_service_cidr` | string | `"10.96.0.0/12"` | CIDR подсети для Service-ов, передаётся в `--service-cidr` при `kubeadm init`. |
+| `cps_cri_socket` | string | `"unix:///var/run/crio/crio.sock"` | Путь к сокету CRI, передаётся в `--cri-socket` при `kubeadm init`. |
 
-Dependencies
-------------
+## Пример использования
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
-
-Example Playbook
-----------------
-
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
-
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
-
-License
--------
-
-BSD
-
-Author Information
-------------------
-
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+```yaml
+- name: Setup control plane
+  hosts: masters
+  roles:
+    - role: control_plane_setup
+      vars:
+        cps_untaunt_control_plane: true
+        cps_users:
+          - "root"
+          - "master"
+          - "kubeuser"
+```

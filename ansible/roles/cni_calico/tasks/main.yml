@@ -7,7 +7,7 @@
 
 - name: Install Calico Resources
   ansible.builtin.command: "kubectl 
-    {{ 'apply' if cni_tiger_operator_apply | bool else 'delete' }} 
+    {{ 'apply' if cni_calico_resources_apply | bool else 'delete' }} 
     -f {{ cni_calico_resources_url }}"
   register: calico_apply
   until: calico_apply.rc == 0
@@ -21,3 +21,4 @@
   until: calico_status.rc == 0
   retries: 60
   delay: 10
+  when: cni_calico_resources_apply | bool
