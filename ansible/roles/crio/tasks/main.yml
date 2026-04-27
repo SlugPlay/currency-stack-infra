@@ -33,22 +33,44 @@
   retries: 5
   delay: 5
 
-- name: Systemd CRI-O enable/disable
-  become: true
-  ansible.builtin.systemd_service:
-    name: crio
-    enabled: "{{ crio_systemd_enabled }}"
-    daemon_reload: true
 
-- name: Wait 5 sec for starting CRI-O
-  ansible.builtin.pause:
-    seconds: 5
-  when: crio_systemd_enabled | bool
 
-- name: Systemd CRI-O start/stop
-  become: true
-  ansible.builtin.systemd_service:
-    name: crio
-    state: "{{ crio_systemd_state }}"
-    daemon_reload: true
-  when: crio_systemd_enabled | bool
+- name: Add/Remove NET_RAW to CRI-O config
+  block:
+  - name: Adding default_capabilities for CRI-O
+    become: true
+    ansible.builtin.copy:
+      src: 20-default-caps.conf
+      dest: /etc/crio/crio.conf.d/20-default-caps.conf
+      mode: '0644'
+    when: crio_enable_net_raw | bool
+
+  - name: Remove default_capabilities for CRI-O
+    become: true
+    ansible.builtin.file:
+      path: /etc/crio/crio.conf.d/20-default-caps.conf
+      state: absent
+    when: not crio_enable_net_raw | bool
+
+
+
+- name: Systemd CRI-O manage
+  block:
+  - name: Systemd CRI-O enable/disable
+    become: true
+    ansible.builtin.systemd_service:
+      name: crio
+      enabled: "{{ crio_systemd_enabled }}"
+      daemon_reload: true
+
+  - name: Systemd CRI-O start/stop
+    become: true
+    ansible.builtin.systemd_service:
+      name: crio
+      state: "{{ crio_systemd_state }}"
+      daemon_reload: true
+    register: crio_started
+    until: not crio_started.failed
+    retries: 5
+    delay: 5
+    when: crio_systemd_enabled | bool

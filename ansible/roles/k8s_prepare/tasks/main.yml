@@ -1,32 +1,38 @@
 ---
 # tasks file for k8s_prepare
-- name: Disable/Reenable SWAP in fstab
-  become: true
-  ansible.builtin.replace:
-    path: /etc/fstab
-    regexp: "{{ '^([^#].*?\\sswap\\s+sw\\s+.*)$' if set_swap_off | bool else '^# (.+?\\sswap\\s+sw\\s+.*)$' }}"
-    replace: "{{ '# \\1' if set_swap_off | bool else '\\1' }}"
-  register: fstab_swap
+- name: Manage SWAP on host
+  block:
+  - name: Disable/Reenable SWAP in fstab
+    become: true
+    ansible.builtin.replace:
+      path: /etc/fstab
+      regexp: "{{ '^([^#].*?\\sswap\\s+sw\\s+.*)$' if set_swap_off | bool else '^# (.+?\\sswap\\s+sw\\s+.*)$' }}"
+      replace: "{{ '# \\1' if set_swap_off | bool else '\\1' }}"
+    register: fstab_swap
 
-- name: Disable/Enable SWAP in current session
-  become: true
-  command: "{{ 'swapoff -a' if set_swap_off | bool else 'swapon -a' }}"
-  when: fstab_swap.changed
-  changed_when: true
+  - name: Disable/Enable SWAP in current session
+    become: true
+    command: "{{ 'swapoff -a' if set_swap_off | bool else 'swapon -a' }}"
+    when: fstab_swap.changed
+    changed_when: true
 
-- name: Load modules into kernel
-  become: true
-  community.general.modprobe:
-    name: "{{ item.name }}"
-    state: "{{ item.state }}"
-    persistent: "{{ item.persistent }}"
-  loop: "{{ set_kernel_modules }}"
-  when: ansible_virtualization_type != 'docker'
 
-- name: Enable/Disable sysctl params
-  become: true
-  ansible.posix.sysctl:
-    name: "{{ item.name }}"
-    value: "{{ item.value | default('0') }}"
-    sysctl_set: true
-  loop: "{{ set_sysctl_params }}"
+
+- name: Manage kernel modules
+  block:
+  - name: Load modules into kernel
+    become: true
+    community.general.modprobe:
+      name: "{{ item.name }}"
+      state: "{{ item.state }}"
+      persistent: "{{ item.persistent }}"
+    loop: "{{ set_kernel_modules }}"
+    when: ansible_virtualization_type != 'docker'
+
+  - name: Enable/Disable sysctl params
+    become: true
+    ansible.posix.sysctl:
+      name: "{{ item.name }}"
+      value: "{{ item.value | default('0') }}"
+      sysctl_set: true
+    loop: "{{ set_sysctl_params }}"

@@ -2,5 +2,5 @@ todo*
 .venv
 .ansible
 .yamllint
-.env*
+.env
 tmp

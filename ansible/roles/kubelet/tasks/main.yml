@@ -39,22 +39,25 @@
     name: kubelet
     selection: "{{ 'hold' if kubelet_package_hold | bool else 'install' }}"
 
-- name: Systemd kubelet enable/disable
-  become: true
-  ansible.builtin.systemd_service:
-    name: kubelet
-    enabled: "{{ kubelet_systemd_enabled }}"
-    daemon_reload: true
 
-- name: Wait 5 sec for starting kubelet
-  ansible.builtin.pause:
-    seconds: 5
-  when: kubelet_systemd_enabled | bool
 
-- name: Systemd kubelet start/stop
-  become: true
-  ansible.builtin.systemd_service:
-    name: kubelet
-    state: "{{ kubelet_systemd_state }}"
-    daemon_reload: true
-  when: kubelet_systemd_enabled | bool
+- name: Systemd kubelet manage
+  block:
+  - name: Systemd kubelet enable/disable
+    become: true
+    ansible.builtin.systemd_service:
+      name: kubelet
+      enabled: "{{ kubelet_systemd_enabled }}"
+      daemon_reload: true
+
+  - name: Systemd kubelet start/stop
+    become: true
+    ansible.builtin.systemd_service:
+      name: kubelet
+      state: "{{ kubelet_systemd_state }}"
+      daemon_reload: true
+    register: kubelet_started
+    until: not kubelet_started.failed
+    retries: 5
+    delay: 5
+    when: kubelet_systemd_enabled | bool

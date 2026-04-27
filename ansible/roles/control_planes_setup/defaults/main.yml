@@ -1,0 +1,7 @@
+---
+# Variables for setup install
+cps_untaunt_control_plane: true
+
+# Variables for best practise
+cps_init_pod_cidr: 192.168.0.0/16
+cps_init_service_cidr: 10.96.0.0/12

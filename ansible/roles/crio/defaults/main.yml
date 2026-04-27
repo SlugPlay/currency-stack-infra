@@ -5,6 +5,8 @@ crio_repo_release_type: "stable"
 
 crio_add_repo: true
 
+crio_enable_net_raw: true
+
 crio_systemd_enabled: true
 crio_systemd_state: "started"
 

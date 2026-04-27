@@ -1,11 +1,22 @@
-- name: test-playbook
+# Main Kubernetes Install Playbook
+
+- name: Prepare all nodes
   hosts: all
-  # roles:
-  #   - role: k8s_prepare
-  #   - role: crio
-  #   - role: kubelet
-  #   - role: kubeadm
-  tasks:
-    - name: Debug proxy vars
-      debug:
-        msg: "http_proxy='{{ http_proxy }}' https_proxy='{{ https_proxy }}'"
+  roles:
+    - role: k8s_prepare
+    - role: crio
+    - role: kubelet
+    - role: kubeadm
+    - role: kubectl
+
+- name: Setup Control Planes
+  hosts: masters
+  roles:
+    - role: control_planes_setup
+    - role: cni_calico
+    - role: workers_setup
+
+- name: Setup Workers
+  hosts: workers
+  roles:
+    - role: workers_setup

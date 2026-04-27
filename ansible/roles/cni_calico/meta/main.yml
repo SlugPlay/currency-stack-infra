@@ -1,8 +1,8 @@
 galaxy_info:
-  role_name: k8s_start
+  role_name: cni_calico
   namespace: m-nasonov
   author: m.nasonov
-  description: role for starting k8s cluster
+  description: role for configuring calico cni plugin
   license: license (GPL-2.0-or-later, MIT, etc)
   min_ansible_version: 2.2
 

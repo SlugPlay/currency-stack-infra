@@ -1,0 +1,23 @@
+---
+# tasks file for cni_calico
+- name: Install Tigera Operator
+  ansible.builtin.command: "kubectl 
+    {{ 'apply' if cni_tiger_operator_apply | bool else 'delete' }} 
+    -f {{ cni_tiger_operator_url }}"
+
+- name: Install Calico Resources
+  ansible.builtin.command: "kubectl 
+    {{ 'apply' if cni_tiger_operator_apply | bool else 'delete' }} 
+    -f {{ cni_calico_resources_url }}"
+  register: calico_apply
+  until: calico_apply.rc == 0
+  retries: 10
+  delay: 5
+
+- name: Wait until Calico is up and ready
+  ansible.builtin.shell: kubectl get tigerastatus | awk 'NR>1' | awk '{if ($2 == "True") count++} END {if (NR == count) exit 0; else exit 1}'
+  register: calico_status
+  changed_when: false
+  until: calico_status.rc == 0
+  retries: 60
+  delay: 10
