@@ -1,3 +1,5 @@
 http_proxy: "{{ lookup('env', 'ANSIBLE_HTTP_PROXY') }}"
 https_proxy: "{{ lookup('env', 'ANSIBLE_HTTPS_PROXY') }}"
 
+docker_username: "{{ lookup('env', 'ANSIBLE_DOCKER_USERNAME') }}"
+docker_password: "{{ lookup('env', 'ANSIBLE_DOCKER_PASSWORD') }}"

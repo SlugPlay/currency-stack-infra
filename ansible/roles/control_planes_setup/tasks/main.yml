@@ -10,7 +10,10 @@
 
   - name: Kubeadm init
     become: true
-    ansible.builtin.command: "kubeadm init --pod-network-cidr={{ cps_init_pod_cidr }} --service-cidr={{ cps_init_service_cidr }}"
+    ansible.builtin.command: "kubeadm init 
+      --pod-network-cidr={{ cps_init_pod_cidr }} 
+      --service-cidr={{ cps_init_service_cidr }} 
+      --cri-socket={{ cps_cri_socket }}"
     when: not kubeadm_admin_conf.stat.exists
 
 
@@ -35,22 +38,30 @@
 - name: Get kubectl config
   block:
     - name: Get user home path
-      ansible.builtin.command: "echo '{{ ansible_env.HOME }}'"
-      register: user_home_path
+      ansible.builtin.command: "echo '{{ ansible_env.USER }}'"
+      register: true_username
       changed_when: false
 
     - name: Create .kube directory
+      become: true
       file:
-        path: "{{ user_home_path.stdout }}/.kube"
+        path: "~{{ item }}/.kube"
         state: directory
         mode: 0755
+        owner: "{{ item }}"
+        group: "{{ item }}"
+      loop: "{{ cps_users_homes }}"
 
     - name: Copy admin.conf to User's kube config
       become: true
       copy:
         src: /etc/kubernetes/admin.conf
-        dest: "{{ user_home_path.stdout }}/.kube/config"
+        dest: "~{{ item }}/.kube/config"
         remote_src: yes
+        owner: "{{ item }}"
+        group: "{{ item }}"
+      loop: "{{ cps_users_homes }}"
+  ignore_errors: true
 
 
 

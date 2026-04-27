@@ -10,7 +10,7 @@
 
   - name: Kubeadm join
     become: true
-    ansible.builtin.command: "{{ kubeadm_join_command }}"
+    ansible.builtin.command: "{{ kubeadm_join_command }} --cri-socket={{ kubeadm_join_crio_socket }}"
     when: not kubeadm_workers_conf.stat.exists
 
   - name: Wait until workers is ready

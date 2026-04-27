@@ -11,7 +11,7 @@
     -f {{ cni_calico_resources_url }}"
   register: calico_apply
   until: calico_apply.rc == 0
-  retries: 10
+  retries: 30
   delay: 5
 
 - name: Wait until Calico is up and ready
