@@ -36,3 +36,13 @@
       value: "{{ item.value | default('0') }}"
       sysctl_set: true
     loop: "{{ set_sysctl_params }}"
+
+
+
+- name: Install python3-kubernetes package
+  become: true
+  ansible.builtin.apt:
+    name:
+      - python3-kubernetes
+    state: present
+    update_cache: true

@@ -10,3 +10,7 @@ galaxy_info:
 
 
 dependencies: []
+# dependencies:
+# - control_plane_setup
+# - cni_calico
+# - k8s_prepare

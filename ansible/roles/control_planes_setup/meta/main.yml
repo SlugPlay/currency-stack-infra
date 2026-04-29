@@ -10,3 +10,9 @@ galaxy_info:
 
 
 dependencies: []
+# dependencies:
+# - kubeadm
+# - kubectl
+# - kubelet
+# - crio
+# - k8s_prepare

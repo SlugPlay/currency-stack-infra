@@ -31,13 +31,13 @@
       kubeadm_join_command: "{{ kubeadm_join_result.stdout }}"
     delegate_to: "{{ item }}"
     delegate_facts: true
-    loop: "{{ groups['all'] }}"
+    loop: "{{ groups['workers'] }}"
 
 
 
 - name: Get kubectl config
   block:
-    - name: Get user home path
+    - name: Get connecton username
       ansible.builtin.command: "echo '{{ ansible_env.USER }}'"
       register: true_username
       changed_when: false

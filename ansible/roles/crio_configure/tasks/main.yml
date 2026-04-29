@@ -1,0 +1,59 @@
+---
+# tasks file for crio_configure
+
+# 20-default-caps.conf
+- name: Add/Remove NET_RAW to CRI-O config
+  block:
+  - name: Adding default_capabilities for CRI-O
+    become: true
+    ansible.builtin.copy:
+      src: 20-default-caps.conf
+      dest: /etc/crio/crio.conf.d/20-default-caps.conf
+      mode: '0644'
+    when: crio_enable_net_raw | bool
+
+  - name: Remove default_capabilities for CRI-O
+    become: true
+    ansible.builtin.file:
+      path: /etc/crio/crio.conf.d/20-default-caps.conf
+      state: absent
+    when: not crio_enable_net_raw | bool
+  notify: Systemd CRI-O restart
+
+
+# 30-auth.conf
+- name: Resolve unauthenticated docker hub issue
+  block:
+  - name: Template a file to /etc/file.conf
+    become: true
+    ansible.builtin.template:
+      src: templates/auth.j2
+      dest: /etc/crio/auth.json
+
+  - name: Adding auth conf for CRI-O
+    become: true
+    ansible.builtin.copy:
+      src: 30-auth.conf
+      dest: /etc/crio/crio.conf.d/30-auth.conf
+
+  notify: Systemd CRI-O restart
+  when: crio_docker_hub_auth | bool
+
+
+
+- name: Rollback unauthenticated docker hub issue
+  block:
+  - name: Remove auth file for CRI-O
+    become: true
+    ansible.builtin.file:
+      path: /etc/crio/auth.json
+      state: absent
+
+  - name: Remove default_capabilities for CRI-O
+    become: true
+    ansible.builtin.file:
+      path: /etc/crio/crio.conf.d/30-auth.conf
+      state: absent
+
+  notify: Systemd CRI-O restart
+  when: not crio_docker_hub_auth | bool

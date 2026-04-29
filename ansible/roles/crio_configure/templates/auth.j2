@@ -1,0 +1,10 @@
+{
+  "auths": {
+    "docker.io": {
+      "auth": "{{ docker_creds | b64encode }}"
+    },
+  "https://index.docker.io/v1/": {
+      "auth": "{{ docker_creds | b64encode }}"
+    }
+  }
+}

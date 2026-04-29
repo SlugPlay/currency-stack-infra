@@ -9,6 +9,11 @@
   roles:
     - role: crio
 
+- name: "Configure CRI-O"
+  hosts: all
+  roles:
+    - role: crio_configure
+
 - name: "Include kubeadm"
   hosts: all
   roles:

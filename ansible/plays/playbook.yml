@@ -5,6 +5,7 @@
   roles:
     - role: k8s_prepare
     - role: crio
+    - role: crio_configure
     - role: kubelet
     - role: kubeadm
     - role: kubectl

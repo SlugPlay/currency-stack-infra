@@ -1,18 +1,48 @@
 ---
-# tasks file for cni_calico
-- name: Install Tigera Operator
-  ansible.builtin.command: "kubectl 
-    {{ 'apply' if cni_tiger_operator_apply | bool else 'delete' }} 
-    -f {{ cni_tiger_operator_url }}"
+- name: Install Tigera Operator in K8S
+  block:
+  - name: Download Tigera Operator manifest
+    ansible.builtin.get_url:
+      url: "{{ cni_tiger_operator_url }}"
+      dest: ~/tigera-operator.yaml
 
-- name: Install Calico Resources
-  ansible.builtin.command: "kubectl 
-    {{ 'apply' if cni_calico_resources_apply | bool else 'delete' }} 
-    -f {{ cni_calico_resources_url }}"
-  register: calico_apply
-  until: calico_apply.rc == 0
-  retries: 30
-  delay: 5
+  - name: Apply/Delete Tigera Operator manifest
+    kubernetes.core.k8s:
+      state: "{{ 'present' if cni_tiger_operator_apply | bool else 'absent' }}"
+      src: ~/tigera-operator.yaml
+
+  - name: Remove Tigera Operator manifest
+    ansible.builtin.file:
+      path: ~/tigera-operator.yaml
+      state: absent
+
+
+
+- name: Pause  to let Tigera Operator initialize
+  ansible.builtin.pause:
+    seconds: 20
+
+
+- name: Install Calico Resources in K8S
+  block:
+  - name: Download Calico Resources manifest
+    ansible.builtin.get_url:
+      url: "{{ cni_calico_resources_url }}"
+      dest: ~/custom-resources.yaml
+
+  - name: Apply/Delete Calico Resources manifest
+    kubernetes.core.k8s:
+      state: "{{ 'present' if cni_calico_resources_apply | bool else 'absent' }}"
+      src: ~/custom-resources.yaml
+    retries: 30
+    delay: 5
+
+  - name: Remove Calico Resources manifest
+    ansible.builtin.file:
+      path: ~/custom-resources.yaml
+      state: absent
+
+
 
 - name: Wait until Calico is up and ready
   ansible.builtin.shell: kubectl get tigerastatus | awk 'NR>1' | awk '{if ($2 == "True") count++} END {if (NR == count) exit 0; else exit 1}'
