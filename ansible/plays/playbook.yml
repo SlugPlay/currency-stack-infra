@@ -9,15 +9,31 @@
     - role: kubelet
     - role: kubeadm
     - role: kubectl
+  tags:
+    - pre-install
+
 
 - name: Setup Control Planes
   hosts: masters
   roles:
     - role: control_planes_setup
     - role: cni_calico
-    - role: workers_setup
+  tags:
+    - masters
+
 
 - name: Setup Workers
   hosts: workers
   roles:
     - role: workers_setup
+  tags:
+    - workers
+
+
+- name: Setup GatewayAPI and MetalLB in cluster
+  hosts: masters
+  roles:
+    - role: gatewayapi_envoy
+    - role: metallb
+  tags:
+    - post-install

@@ -1,0 +1,25 @@
+---
+- name: Enable Strict ARP mode in kube-proxy
+  ansible.builtin.shell: "kubectl get configmap kube-proxy -n kube-system -o yaml | 
+    sed -e '{{'s/strictARP: false/strictARP: true/' if metallb_strict_arp_enable | bool else 's/strictARP: true/strictARP: false/'}}' | 
+    kubectl apply -f - -n kube-system"
+
+
+
+- name: Install MetalLB in K8S
+  block:
+  - name: Download MetalLB Resources manifest
+    ansible.builtin.get_url:
+      url: "{{ metallb_resources_url }}"
+      dest: ~/metallb-resources.yaml
+
+  - name: Apply/Delete MetalLB Resources manifest
+    kubernetes.core.k8s:
+      state: "{{ 'present' if metallb_resources_apply | bool else 'absent' }}"
+      src: ~/metallb-resources.yaml
+
+  - name: Remove MetalLB Resources manifest
+    ansible.builtin.file:
+      path: ~/metallb-resources.yaml
+      state: absent
+

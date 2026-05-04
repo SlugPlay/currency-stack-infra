@@ -3,7 +3,6 @@
 cps_untaunt_control_plane: true
 
 cps_users:
-- "{{ true_username.stdout }}"
 - "master"
 
 # Variables for best practise

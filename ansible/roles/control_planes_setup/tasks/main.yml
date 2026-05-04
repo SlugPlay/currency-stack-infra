@@ -37,10 +37,9 @@
 
 - name: Get kubectl config
   block:
-    - name: Get connecton username
-      ansible.builtin.command: "echo '{{ ansible_env.USER }}'"
-      register: true_username
-      changed_when: false
+    - name: Create list of users to add kubeconfig
+      ansible.builtin.set_fact:
+        cps_users_all: "{{ cps_users | default([]) + [ansible_env.USER] }}"
 
     - name: Create .kube directory
       become: true
@@ -50,7 +49,7 @@
         mode: 0755
         owner: "{{ item }}"
         group: "{{ item }}"
-      loop: "{{ cps_users }}"
+      loop: "{{ cps_users_all }}"
 
     - name: Copy admin.conf to User's kube config
       become: true
@@ -60,7 +59,7 @@
         remote_src: yes
         owner: "{{ item }}"
         group: "{{ item }}"
-      loop: "{{ cps_users }}"
+      loop: "{{ cps_users_all }}"
   ignore_errors: true
 
 
