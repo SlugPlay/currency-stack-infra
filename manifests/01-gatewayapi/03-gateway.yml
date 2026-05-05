@@ -8,6 +8,7 @@ metadata:
     app: currency
 spec:
   gatewayClassName: internet-envoy-gateway
+  infrastructure:
   listeners:
     - name: http
       protocol: HTTP
