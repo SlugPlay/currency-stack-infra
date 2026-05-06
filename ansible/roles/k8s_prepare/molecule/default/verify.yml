@@ -20,15 +20,17 @@
         fail_msg: "{{ 'Swap is enabled in fstab! Error!' if set_swap_off | bool else 'Swap is disabled in fstab! Error!'}}"
         success_msg: "{{ 'Swap is disabled in fstab! All good!' if set_swap_off | bool else 'Swap is enabled in fstab! All good!'}}"
 
-    - name: Get IP forwarding setting
-      ansible.builtin.command: sysctl -n net.ipv4.ip_forward
-      register: ip_forwarding_setting
+    - name: Get sysctl settings
+      ansible.builtin.command: "sudo sysctl -n {{ item.name }}"
+      register: sysctl_results
       changed_when: false
+      loop: "{{ check_sysctl_params }}"
 
-    - name: Check IP forwarding setting
+    - name: Check sysctl setting
       ansible.builtin.assert:
         that:
-          - (set_ip_forwarding | bool and ip_forwarding_setting.stdout == '1') or
-            (not set_ip_forwarding | bool and ip_forwarding_setting.stdout == '0')
-        fail_msg: "{{ 'IP forwarding is disabled! Error!' if set_ip_forwarding | bool else 'IP forwarding is enabled! Error!'}}"
-        success_msg: "{{ 'IP forwarding is enabled! All good!' if set_ip_forwarding | bool else 'IP forwarding is disabled! All good!'}}"
+          - (vars[item.item.flag] | bool and item.stdout == '1') or
+            (not vars[item.item.flag] | bool and item.stdout == '0')
+        fail_msg: "{{ item.item.name }}: expected {{ '1' if vars[item.item.flag] | bool else '0' }}, got {{ item.stdout }}. Error!"
+        success_msg: "{{ item.item.name }}: expected {{ '1' if vars[item.item.flag] | bool else '0' }}, got {{ item.stdout }}. All good!"
+      loop: "{{ sysctl_results.results }}"

@@ -1,5 +1,5 @@
 galaxy_info:
-  role_name: kubelet
+  role_name: kubeadm
   namespace: m-nasonov
   author: m.nasonov
   description: role for installing kubeadm

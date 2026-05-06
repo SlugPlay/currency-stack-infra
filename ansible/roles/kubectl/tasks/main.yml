@@ -1,0 +1,40 @@
+---
+#tasks file for kubectl
+- name: Installing repository dependencies
+  become: true
+  ansible.builtin.apt:
+    name: "{{ kubectl_packages }}"
+    update_cache: true
+
+- name: Add/Remove kubernetes repository.
+  become: true
+  ansible.builtin.deb822_repository:
+    name: "kubernetes"
+    types: "deb"
+    uris: "{{ kubectl_repo_url }}"
+    signed_by: "{{ kubectl_key_url }}"
+    suites: "/"
+    state: "{{ 'present' if kubectl_add_repo | bool else 'absent' }}"
+  environment:
+    HTTP_PROXY: "{{ http_proxy | default('')  }}"
+    HTTPS_PROXY: "{{ https_proxy | default('')  }}"
+  retries: 5
+  delay: 5
+
+- name: Installing kubectl
+  become: true
+  ansible.builtin.apt:
+    name:
+      - kubectl
+    update_cache: true
+  environment:
+    HTTP_PROXY: "{{ http_proxy | default('')  }}"
+    HTTPS_PROXY: "{{ https_proxy | default('')  }}"
+  retries: 5
+  delay: 5
+
+- name: Hold version of kubectl
+  become: true
+  ansible.builtin.dpkg_selections:
+    name: kubectl
+    selection: "{{ 'hold' if kubectl_package_hold | bool else 'unhold' }}"

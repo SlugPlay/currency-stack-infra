@@ -1,0 +1,55 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Load kubectl defaults
+      ansible.builtin.include_vars:
+        file: "../../defaults/main.yml"
+
+    - name: Get repo package facts
+      ansible.builtin.package_facts:
+        manager: apt
+      failed_when: false
+
+    - name: Check required repo packages
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.packages[item] is defined
+        fail_msg: "Package {{ item }} is missing"
+        success_msg: "Package {{ item }} is installed"
+      loop: "{{ kubectl_packages }}"
+
+    - name: Check kubernetes.sources file status
+      ansible.builtin.stat:
+        path: /etc/apt/sources.list.d/kubernetes.sources
+      register: k8s_repo_file
+      failed_when: false
+
+    - name: Check repo file exists
+      ansible.builtin.assert:
+        that:
+          -  "{{ 'k8s_repo_file.stat.exists' if  kubectl_add_repo | bool else 'not k8s_repo_file.stat.exists' }}"
+        fail_msg: "{{ 'Missing kubernetes.sources file!' if  kubectl_add_repo | bool else 'Find kubernetes.sources file!' }}"
+        success_msg: "{{ 'kubernetes.sources file on the right place!' if  kubectl_add_repo | bool else 'Clean from kubernetes.sources file! All good!' }}"
+
+    - name: Check kubectl package
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.packages[item] is defined
+        fail_msg: "Package {{ item }} is missing"
+        success_msg: "Package {{ item }} is installed"
+      loop:
+        - kubectl
+
+    - name: Get list hold packages
+      ansible.builtin.command: apt-mark showhold
+      register: hold_packages
+      failed_when: false
+
+    - name: Check kubectl is hold
+      ansible.builtin.assert:
+        that:
+          - "'kubectl' {{ 'in' if  kubectl_package_hold | bool else 'not in'}} hold_packages.stdout_lines"
+        fail_msg: "{{ 'kubectl is unhold! Needs to hold!' if  kubectl_package_hold | bool else 'kubectl is hold! Needs to unhold!' }}"
+        success_msg: "{{ 'kubectl is hold! All good!' if  kubectl_package_hold | bool else 'kubectl is unhold! All good!' }}"

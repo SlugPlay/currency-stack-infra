@@ -15,6 +15,11 @@
     signed_by: "{{ crio_key_url }}"
     suites: "/"
     state: "{{ 'present' if crio_add_repo | bool else 'absent' }}"
+  environment:
+    HTTP_PROXY: "{{ http_proxy | default('')  }}"
+    HTTPS_PROXY: "{{ https_proxy | default('')  }}"
+  retries: 5
+  delay: 5
 
 - name: Installing CRI-O
   become: true
@@ -22,23 +27,31 @@
     name:
       - cri-o
     update_cache: true
+  environment:
+    HTTP_PROXY: "{{ http_proxy | default('')  }}"
+    HTTPS_PROXY: "{{ https_proxy | default('')  }}"
+  retries: 5
+  delay: 5
 
-- name: Systemd CRI-O enable/disable
-  become: true
-  ansible.builtin.systemd_service:
-    name: crio
-    enabled: "{{ crio_systemd_enabled }}"
-    daemon_reload: true
 
-- name: Wait 5 sec for starting CRI-O
-  ansible.builtin.pause:
-    seconds: 5
-  when: crio_systemd_enabled | bool
 
-- name: Systemd CRI-O start/stop
-  become: true
-  ansible.builtin.systemd_service:
-    name: crio
-    state: "{{ crio_systemd_state }}"
-    daemon_reload: true
-  when: crio_systemd_enabled | bool
+- name: Systemd CRI-O manage
+  block:
+  - name: Systemd CRI-O enable/disable
+    become: true
+    ansible.builtin.systemd_service:
+      name: crio
+      enabled: "{{ crio_systemd_enabled }}"
+      daemon_reload: true
+
+  - name: Systemd CRI-O start/stop
+    become: true
+    ansible.builtin.systemd_service:
+      name: crio
+      state: "{{ crio_systemd_state }}"
+      daemon_reload: true
+    register: crio_started
+    until: not crio_started.failed
+    retries: 5
+    delay: 5
+    when: crio_systemd_enabled | bool

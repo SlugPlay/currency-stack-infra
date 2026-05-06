@@ -1,5 +1,5 @@
 ---
-# tasks file for kubeadm
+#tasks file for kubeadm
 - name: Installing repository dependencies
   become: true
   ansible.builtin.apt:
@@ -15,6 +15,11 @@
     signed_by: "{{ kubeadm_key_url }}"
     suites: "/"
     state: "{{ 'present' if kubeadm_add_repo | bool else 'absent' }}"
+  environment:
+    HTTP_PROXY: "{{ http_proxy | default('')  }}"
+    HTTPS_PROXY: "{{ https_proxy | default('')  }}"
+  retries: 5
+  delay: 5
 
 - name: Installing kubeadm
   become: true
@@ -22,6 +27,11 @@
     name:
       - kubeadm
     update_cache: true
+  environment:
+    HTTP_PROXY: "{{ http_proxy | default('')  }}"
+    HTTPS_PROXY: "{{ https_proxy | default('')  }}"
+  retries: 5
+  delay: 5
 
 - name: Hold version of kubeadm
   become: true

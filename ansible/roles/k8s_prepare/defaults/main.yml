@@ -1,5 +1,39 @@
 ---
-# defaults file for k8s_prepare
+# Variables for setup install
 set_swap_off: true
 
+set_br_netfilter_module: true
+set_overlay_module: true
+
 set_ip_forwarding: true
+set_bridge_iptables: true
+set_bridge_ip6tables: true
+
+
+# Variables for best practice
+set_kernel_modules:
+  - {name: br_netfilter,
+    state: "{{ 'present' if set_br_netfilter_module | bool else 'absent' }}",
+    persistent: "{{ 'present' if set_br_netfilter_module | bool else 'absent' }}"}
+  - {name: overlay,
+    state: "{{ 'present' if set_overlay_module | bool else 'absent' }}",
+    persistent: "{{ 'present' if set_overlay_module | bool else 'absent' }}"}
+
+set_sysctl_params:
+  - {name: net.ipv4.ip_forward,
+    value: "{{ '1' if set_ip_forwarding | bool else '0' }}" }
+  - {name: net.bridge.bridge-nf-call-iptables,
+    value: "{{ '1' if set_bridge_iptables | bool else '0' }}" }
+  - {name: net.bridge.bridge-nf-call-ip6tables,
+    value: "{{ '1' if set_bridge_ip6tables | bool else '0' }}" }
+
+check_sysctl_params:
+  - {name: net.ipv4.ip_forward,
+    register: register_ip_forwarding,
+    flag: set_ip_forwarding }
+  - {name: net.bridge.bridge-nf-call-iptables,
+    register: register_bridge_iptables,
+    flag: set_bridge_iptables }
+  - {name: net.bridge.bridge-nf-call-ip6tables,
+    register: register_bridge_ip6tables,
+    flag: set_bridge_ip6tables }

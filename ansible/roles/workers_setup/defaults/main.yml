@@ -1,0 +1,4 @@
+---
+# defaults file for workers_setup
+
+kubeadm_join_crio_socket: "unix:///var/run/crio/crio.sock"
