@@ -1,0 +1,45 @@
+---
+- name: "Include k8s_prepare"
+  hosts: all
+  roles:
+    - role: k8s_prepare
+
+- name: "Include CRI-O"
+  hosts: all
+  roles:
+    - role: crio
+
+- name: "Configure CRI-O"
+  hosts: all
+  roles:
+    - role: crio_configure
+
+- name: "Include kubeadm"
+  hosts: all
+  roles:
+    - role: kubeadm
+
+- name: "Include kubelet"
+  hosts: all
+  roles:
+    - role: kubelet
+
+- name: "Include kubectl"
+  hosts: masters
+  roles:
+    - role: kubectl
+
+- name: "Include control_planes_setup"
+  hosts: masters
+  roles:
+    - role: control_planes_setup
+
+- name: "Include cni_calico"
+  hosts: masters
+  roles:
+    - role: cni_calico
+
+- name: "Include workers_setup"
+  hosts: workers
+  roles:
+    - role: workers_setup

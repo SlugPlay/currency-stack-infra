@@ -1,7 +1,30 @@
-- name: test-playbook
-  hosts: master
+# Main Kubernetes Install Playbook
+
+- name: Prepare all nodes
+  hosts: all
   roles:
     - role: k8s_prepare
     - role: crio
+    - role: crio_configure
     - role: kubelet
     - role: kubeadm
+    - role: kubectl
+  tags:
+    - pre-install
+
+
+- name: Setup Control Planes
+  hosts: masters
+  roles:
+    - role: control_planes_setup
+    - role: cni_calico
+  tags:
+    - masters
+
+
+- name: Setup Workers
+  hosts: workers
+  roles:
+    - role: workers_setup
+  tags:
+    - workers

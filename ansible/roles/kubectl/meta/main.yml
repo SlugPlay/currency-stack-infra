@@ -1,0 +1,12 @@
+galaxy_info:
+  role_name: kubectl
+  namespace: m-nasonov
+  author: m.nasonov
+  description: role for installing kubectl
+  license: license (GPL-2.0-or-later, MIT, etc)
+  min_ansible_version: 2.2
+
+  galaxy_tags: []
+
+
+dependencies: []

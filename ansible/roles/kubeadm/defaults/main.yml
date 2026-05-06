@@ -8,8 +8,8 @@ kubeadm_add_repo: true
 kubeadm_package_hold: true
 
 # Variables for best practice
-kubeadm_repo_url: "https://pkgs.k8s.io/core:/{{ kubeadm_repo_release_type }}:/{{ kubeadm_version }}/deb/"
-kubeadm_key_url: "https://pkgs.k8s.io/core:/{{ kubeadm_repo_release_type }}:/{{ kubeadm_version }}/deb/Release.key"
+kubeadm_repo_url: "https://mirror.yandex.ru/mirrors/pkgs.k8s.io/core/{{ kubeadm_repo_release_type }}/{{ kubeadm_version }}/deb/"
+kubeadm_key_url: "https://mirror.yandex.ru/mirrors/pkgs.k8s.io/core/{{ kubeadm_repo_release_type }}/{{ kubeadm_version }}/deb/Release.key"
 
 kubeadm_packages:
   - "apt-transport-https"

@@ -1,0 +1,5 @@
+---
+# Variables to configure CRI-O
+
+crio_enable_net_raw: true
+crio_docker_hub_auth: true

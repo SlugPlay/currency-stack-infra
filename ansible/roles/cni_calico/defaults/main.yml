@@ -1,0 +1,11 @@
+---
+# Variables for setup install
+cni_tiger_operator_apply: true
+cni_calico_resources_apply: true
+
+cni_calico_version: "v3.31.5"
+
+# Variables for best practise
+cni_tiger_operator_url: https://raw.githubusercontent.com/projectcalico/calico/{{ cni_calico_version }}/manifests/tigera-operator.yaml
+
+cni_calico_resources_url: https://raw.githubusercontent.com/projectcalico/calico/{{ cni_calico_version }}/manifests/custom-resources.yaml

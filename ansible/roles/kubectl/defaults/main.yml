@@ -1,0 +1,16 @@
+---
+# Variables for setup install
+kubectl_version: "v1.32"
+kubectl_repo_release_type: "stable"
+
+kubectl_add_repo: true
+
+kubectl_package_hold: true
+
+# Variables for best practice
+kubectl_repo_url: "https://mirror.yandex.ru/mirrors/pkgs.k8s.io/core/{{ kubectl_repo_release_type }}/{{ kubectl_version }}/deb/"
+kubectl_key_url: "https://mirror.yandex.ru/mirrors/pkgs.k8s.io/core/{{ kubectl_repo_release_type }}/{{ kubectl_version }}/deb/Release.key"
+
+kubectl_packages:
+  - "apt-transport-https"
+  - "ca-certificates"
