@@ -43,3 +43,13 @@
   hosts: workers
   roles:
     - role: workers_setup
+
+- name: "Include gatewayapi_envoy"
+  hosts: masters
+  roles:
+    - role: gatewayapi_envoy
+
+- name: "Include metallb"
+  hosts: masters
+  roles:
+    - role: metallb

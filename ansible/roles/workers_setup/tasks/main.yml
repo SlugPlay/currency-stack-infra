@@ -13,15 +13,6 @@
     ansible.builtin.command: "{{ kubeadm_join_command }} --cri-socket={{ kubeadm_join_crio_socket }}"
     when: not kubeadm_workers_conf.stat.exists
 
-  # - name: Wait until workers is ready
-  #   ansible.builtin.shell: kubectl get nodes --no-headers | awk '{rec++; if ($2 == "Ready") count++} END {if (rec > 0 && rec == count) exit 0; else exit 1}'
-  #   register: workers_status
-  #   changed_when: false
-  #   delegate_to: "{{ groups['masters'][0] }}"
-  #   until: workers_status.rc == 0
-  #   retries: 100
-  #   delay: 10
-
   - name: Wait until workers is ready | k8s_info
     kubernetes.core.k8s_info:
       kind: Node

@@ -1,0 +1,8 @@
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: basic-ipaddresspool
+  namespace: metallb-system
+spec:
+  addresses:
+  - 10.184.0.83-10.184.0.85

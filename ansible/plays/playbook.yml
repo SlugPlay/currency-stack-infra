@@ -28,3 +28,12 @@
     - role: workers_setup
   tags:
     - workers
+
+
+- name: Setup GatewayAPI and MetalLB in cluster
+  hosts: masters
+  roles:
+    - role: gatewayapi_envoy
+    - role: metallb
+  tags:
+    - post-install
