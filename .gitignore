@@ -4,3 +4,4 @@ todo*
 .yamllint
 .env
 tmp
+.vscode*

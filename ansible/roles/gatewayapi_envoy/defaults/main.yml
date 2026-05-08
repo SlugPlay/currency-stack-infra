@@ -1,0 +1,8 @@
+---
+# Variables for setup install
+gatewayapi_envoy_resources_apply: true
+
+gatewayapi_envoy_version: "v1.7.2"
+
+# Variables for best practise
+gatewayapi_envoy_resources_url: https://github.com/envoyproxy/gateway/releases/download/{{ gatewayapi_envoy_version }}/install.yaml

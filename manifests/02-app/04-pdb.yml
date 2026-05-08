@@ -1,0 +1,13 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: currency-app-pdb
+  namespace: currency-app
+  labels:
+    type: pdb
+    app: currency
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: currency
