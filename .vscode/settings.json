@@ -1,6 +1,0 @@
-{
-    "python-envs.defaultEnvManager": "ms-python.python:venv",
-    "ansible.validation.enabled": true,
-    "ansible.validation.lint.enabled": false,
-    "ansible.ansible.useFullyQualifiedCollectionNames": false
-}

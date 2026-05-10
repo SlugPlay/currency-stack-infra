@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: currency-app-production
+  namespace: argocd
+spec:
+  destination:
+    namespace: currency-app-production
+    server: https://kubernetes.default.svc
+  source:
+    path: './'
+    repoURL: >-
+      https://education-git.yadro.com/education/devops/2026/m.nasonov/currency-stack/app-helm-charts.git
+    targetRevision: main
+    helm:
+      valueFiles:
+        - values-production.yaml
+  project: currency-app-project
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+      enabled: true
