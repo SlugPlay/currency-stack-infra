@@ -49,11 +49,18 @@
 ```
 
 
+**Для доступа к ArgoCD UI нужно воспользоваться kubeconfig, который я оставил в [secrets-for-experts](https://education-git.yadro.com/education/devops/2026/m.nasonov/currency-stack/secrets-for-experts) репозитории, а затем выполнить команду и перейти на http://localhost:8080:**
+```bash
+kubectl port-forward service/argocd-server -n argocd 8080:443
+```
+
+---
+
 ## Helm
 Для подробной документации по helm перейдите по в [app-helm-charts/README.md](https://education-git.yadro.com/education/devops/2026/m.nasonov/currency-stack/app-helm-charts/-/blob/main/README.md?ref_type=heads).
 
 
-
+---
 
 ## Changelog
 - infra/manifests
