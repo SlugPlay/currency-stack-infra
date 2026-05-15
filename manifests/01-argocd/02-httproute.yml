@@ -7,6 +7,8 @@ metadata:
     type: httproute
     app: argocd
 spec:
+  hostnames:
+    - "argocd.slugplay.space"
   parentRefs:
     - name: currency-app-gateway
       namespace: networking
