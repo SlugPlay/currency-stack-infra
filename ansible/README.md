@@ -80,9 +80,12 @@
     |    └── molecule
     ├── kubectl                  # Установка kubectl
     |    └── molecule
-    ├── control_planes_setup      # Настройка Control Plane nodes
+    ├── control_planes_setup     # Настройка Control Plane nodes
     ├── cni_calico               # Установка CNI плагина
-    └── workers_setup            # Установка Worker nodes
+    ├── workers_setup            # Установка Worker nodes
+    ├── gatewayapi_envoy         # Установка GatewayAPI Envoy (не используется)
+    ├── metallb                  # Установка MetalLB (не используется)
+    └── argocd                   # Установка ArgoCD в кластер
 ```
 
 ---
@@ -102,6 +105,9 @@
 | `control_planes_setup` | Инициализация **control plane**, настройка **kubeconfig** и **Schedule** on control plane | [README.md](roles/control_planes_setup/README.md) |  🚫  |  🟡  |  🚫  |
 | `cni_calico` | Установка **Tigera Operator** и **Calico CNI** плагина | [README.md](roles/cni_calico/README.md) |  🚫  |  ✅  |  🚫  |
 | `workers_setup` | Подключение **worker** нод к кластеру и постановка меток | [README.md](roles/workers_setup/README.md) |  🚫  |  🚫  |  🚫  |
+| `gatewayapi_envoy` | Установка **GatewayAPI Envoy** (не используется) | [README.md](roles/gatewayapi_envoy/README.md) |  🚫  |  ✅  |  🚫  |
+| `metallb` | Установка **MetalLB** (не используется) | [README.md](roles/metallb/README.md) |  🚫  |  ✅  |  🚫  |
+| `argocd` | Установка **ArgoCD** в кластер | [README.md](roles/argocd/README.md) |  🚫  |  ✅  |  🚫  |
 
  **Molecule* - колонка обозначает наличие тестов у данной роли, с использованием Molecule
  

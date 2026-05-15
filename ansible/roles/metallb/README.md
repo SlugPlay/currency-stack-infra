@@ -1,4 +1,4 @@
-# cni_calico
+# metallb
 
 ## Переменные
 
@@ -6,26 +6,25 @@
 
 | Переменная | Тип | По умолчанию | Описание |
 |---|---|---|---|
-| `cni_calico_version` | string | `"v3.31.5"` | Версия Calico. |
-| `cni_tiger_operator_apply` | bool | `true` | Установить/Удалить Tigera Operator. |
-| `cni_calico_resources_apply` | bool | `true` | Установить/Удалить Calico custom resources. |
+| `metallb_version` | string | `"v0.15.3"` | Версия MetalLB. |
+| `metallb_resources_apply` | bool | `true` | Установить/Удалить MetalLB. |
+| `metallb_strict_arp_enable` | bool | `true` | Включение/Выключение режима "strict ARP" в kube-proxy |
 
 ### Служебные
 
 | Переменная | Тип | Описание |
 |---|---|---|
-| `cni_tiger_operator_url` | string | URL манифеста Tigera Operator, собирается автоматически из `cni_calico_version`. |
-| `cni_calico_resources_url` | string | URL манифеста Calico custom resources, собирается автоматически из `cni_calico_version`. |
+| `metallb_resources_url` | string | URL манифеста MetalLB, собирается автоматически из `metallb_version`. |
 
 ## Пример использования
 
 ```yaml
-- name: Install Calico CNI
+- name: Install MetalLB
   hosts: masters
   roles:
-    - role: cni_calico
+    - role: metallb
       vars:
-        cni_calico_version: "v3.31.5"
-        cni_tiger_operator_apply: true
-        cni_calico_resources_apply: true
+        metallb_version: "v0.15.3"
+        metallb_resources_apply: true
+        metallb_strict_arp_enable: true
 ```
