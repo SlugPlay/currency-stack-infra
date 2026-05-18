@@ -10,7 +10,6 @@ spec:
   source:
     path: ./
     repoURL: oci://docker.io/envoyproxy/gateway-helm
-    targetRevision: v1.7.3
   sources: []
   project: infra
   syncPolicy:
