@@ -1,0 +1,74 @@
+# №1 Go App
+- Добавить в /info enviroment поле
+- Добавить ручку /health/readiness
+- Добавить ручку /health/liveness
+- Unit Tests
+
+
+
+# Infra
+  - Написать что в ручную а что нет
+  - Добавить все элементы из todo_livedemo
+
+
+- Сделать все установки в ArgoCD - App of Apps
+- Сделать разворачивание Repositories для ArgoCD
+- доделать автоматизацию в применении argocd роли штук для пользователей
+!- Самое главное - это полностью автоматизировать процесс развертывания
+- HashiCorp Vault сделать
+  1. Доставка секретов в ArgoCD для доступов к репозиторию
+  2. Доставка секретов в Jenkins, но это хз потом
+- Сделать установку HashiCorp Vault воспроизводимой через бинарь и пакеты
+- watchtower
+- harbor
+- werf
+- signing images
+- terraform + total automation deploy
+- заполнить docs репозитория
+- Изменить argocd/ у всех targetRevision
+DONE - Доработать nginx conf для отказоустойчивой балансировки
+- Сделать доступ до UI всех приложений:
+  - k8s dashboard какой-нибудь
+  - jenkins
+
+
+# №8 Deploy to k8s
+- проверку в jenkins smoke tests
+DONE - push модель в argocd
+- Вынести автоматизацию argocd разворачивания с нуля
+
+
+# №7 K8s App Manifests / Helm
+DONE - Посёрчить про affinity и добавить
+- DevSecOps часть кластера - прикольно поделать
+
+
+# №5 & №6 | Ansible and k8s cluster
+- verify тесты для molecule в корне проекта
+DONE - дописать документацию по всем ролям
+
+
+# №4 & №3 | Advanced CI/CD
+- A currentbuild jenkins
+- Перенести Jenkinsfile в ci/
+- перенести jenkins в k8s
+- devsecops pipe
+- Jenkins IaC
+- Использовать для сборки buildah
+- Реализовать DAST OWASP ZAP
+- + k6 tests
+- GitLab Release с changelog по тегу
+- Перевезти артефакты на DefectDojo
+- Доработать SAST semgrep stage
+- Реализовать Conditional stages
+- Подключить Vault для хранения секретов и secret.key
+- Реализовать Pre-commit hooks
+- Написать документацию по CI/CD
+- author of commit to env in app-helm-charts`
+
+
+
+# Приколы
+- kubebanch
+- логирование
+- обработка ошибок
