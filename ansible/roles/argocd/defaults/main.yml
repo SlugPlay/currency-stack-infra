@@ -1,0 +1,8 @@
+---
+# Variables for setup install
+argocd_resources_apply: true
+
+argocd_repo_release_type: "stable"
+
+# Variables for best practise
+argocd_resources_url: https://raw.githubusercontent.com/argoproj/argo-cd/{{ argocd_repo_release_type }}/manifests/install.yaml

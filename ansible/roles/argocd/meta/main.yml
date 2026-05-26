@@ -1,0 +1,17 @@
+galaxy_info:
+  role_name: argocd
+  namespace: m-nasonov
+  author: m.nasonov
+  description: role for installing argocd
+  license: license (GPL-2.0-or-later, MIT, etc)
+  min_ansible_version: 2.2
+
+  galaxy_tags: []
+
+
+dependencies: []
+# dependencies:
+# - workers_setup
+# - cni_calico
+# - control_plane_setup
+# - k8s_prepare

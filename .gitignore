@@ -3,5 +3,6 @@ todo*
 .ansible
 .yamllint
 .env
-tmp
+tmp*
 .vscode*
+manifests/02-vault-secret-webhook-conf/01*

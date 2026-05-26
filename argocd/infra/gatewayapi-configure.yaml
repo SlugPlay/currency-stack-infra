@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gatewayapi-configure
+spec:
+  destination:
+    namespace: networking
+    server: https://kubernetes.default.svc
+  source:
+    path: manifests/00-gatewayapi
+    repoURL: >-
+      https://education-git.yadro.com/education/devops/2026/m.nasonov/currency-stack/infra.git
+    targetRevision: main
+  sources: []
+  project: infra
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+      enabled: false
+    syncOptions:
+      - CreateNamespace=true

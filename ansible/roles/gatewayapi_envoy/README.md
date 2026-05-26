@@ -1,4 +1,4 @@
-# cni_calico
+# gatewayapi_envoy
 
 ## Переменные
 
@@ -6,26 +6,23 @@
 
 | Переменная | Тип | По умолчанию | Описание |
 |---|---|---|---|
-| `cni_calico_version` | string | `"v3.31.5"` | Версия Calico. |
-| `cni_tiger_operator_apply` | bool | `true` | Установить/Удалить Tigera Operator. |
-| `cni_calico_resources_apply` | bool | `true` | Установить/Удалить Calico custom resources. |
+| `gatewayapi_envoy_version` | string | `"v1.7.2"` | Версия Envoy GatewayAPI. |
+| `gatewayapi_envoy_resources_apply` | bool | `true` | Установить/Удалить Envoy GatewayAPI. |
 
 ### Служебные
 
 | Переменная | Тип | Описание |
 |---|---|---|
-| `cni_tiger_operator_url` | string | URL манифеста Tigera Operator, собирается автоматически из `cni_calico_version`. |
-| `cni_calico_resources_url` | string | URL манифеста Calico custom resources, собирается автоматически из `cni_calico_version`. |
+| `gatewayapi_envoy_resources_url` | string | URL манифеста Envoy GatewayAPI, собирается автоматически из `gatewayapi_envoy_version`. |
 
 ## Пример использования
 
 ```yaml
-- name: Install Calico CNI
+- name: Install Envoy GatewayAPI
   hosts: masters
   roles:
-    - role: cni_calico
+    - role: gatewayapi_envoy
       vars:
-        cni_calico_version: "v3.31.5"
-        cni_tiger_operator_apply: true
-        cni_calico_resources_apply: true
+        gatewayapi_envoy_version: "v1.7.2"
+        gatewayapi_envoy_resources_apply: true
 ```
