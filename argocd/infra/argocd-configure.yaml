@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd-configure
+  namespace: argocd
+spec:
+  destination:
+    namespace: networking
+    server: https://kubernetes.default.svc
+  source:
+    path: manifests/01-argocd
+    repoURL: >-
+      https://education-git.yadro.com/education/devops/2026/m.nasonov/currency-stack/infra.git
+    targetRevision: main
+  sources: []
+  project: infra
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+      enabled: false

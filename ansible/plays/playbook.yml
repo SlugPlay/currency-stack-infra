@@ -29,11 +29,9 @@
   tags:
     - workers
 
-
-- name: Setup GatewayAPI and MetalLB in cluster
+- name: Setup ArgoCD in cluster
   hosts: masters
   roles:
-    - role: gatewayapi_envoy
-    - role: metallb
+    - role: argocd
   tags:
     - post-install

@@ -1,12 +1,14 @@
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: currency-app-httproute
-  namespace: currency-app
+  name: argocd-httproute
+  namespace: argocd
   labels:
     type: httproute
-    app: currency
+    app: argocd
 spec:
+  hostnames:
+    - "argocd.slugplay.space"
   parentRefs:
     - name: currency-app-gateway
       namespace: networking
@@ -14,8 +16,8 @@ spec:
     - backendRefs:
         - group: ""
           kind: Service
-          name: currency-app-service
-          port: 8000
+          name: argocd-server
+          port: 80
           weight: 1
       matches:
         - path:

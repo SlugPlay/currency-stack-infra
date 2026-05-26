@@ -12,3 +12,12 @@ spec:
     kubernetes:
       envoyService:
         externalTrafficPolicy: Cluster
+        type: NodePort
+        patch:
+          type: StrategicMerge
+          value:
+            spec:
+              ports:
+              - port: 80
+                nodePort: 30080
+                name: http

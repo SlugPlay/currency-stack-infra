@@ -4,14 +4,15 @@
 
 ## Оглавление
 
-- [Как проверить работоспособность](#как-проверить-работоспособность)
-- [Шаги развёртывания приложения с нуля](#шаги-развёртывания-приложения-с-нуля)
-- [Структура проекта](#структура-проекта)
-- [Почему GatewayAPI?](#почему-gatewayapi)
-- [Настройка HTTPS и Jumphost](#настройка-https-и-jumphost)
-- [Трудности](#трудности)
-    - [Default "externalTrafficPolicy"](#default-externaltrafficpolicy)
-    - [Calico IP\_AUTODETECTION\_METHOD](#calico-ip_autodetection_method)
+- [Домашнее задание №7 - Деплой приложения](#домашнее-задание-7---деплой-приложения)
+  - [Оглавление](#оглавление)
+  - [Как проверить работоспособность](#как-проверить-работоспособность)
+  - [Структура проекта](#структура-проекта)
+  - [Почему GatewayAPI?](#почему-gatewayapi)
+  - [Настройка HTTPS и Jumphost](#настройка-https-и-jumphost)
+  - [Трудности](#трудности)
+      - [Default "externalTrafficPolicy"](#default-externaltrafficpolicy)
+      - [Calico IP\_AUTODETECTION\_METHOD](#calico-ip_autodetection_method)
 
 ---
 
@@ -27,42 +28,14 @@ curl -X GET https://slugplay.space/info/currnecy
 
 ---
 
-## Шаги развёртывания приложения с нуля
-**1.** Применить все манифесты `manifests/00-metallb/` для MetalLB:
-```bash
-kubectl apply -f manifests/00-metallb/
-```
-
-**2.** Применить все манифесты `manifests/01-gatewayapi/` для настройки Envoy GatewayAPI:
-```bash
-kubectl apply -f manifests/01-gatewayapi/
-```
-
-**3.** Применить все манифесты `manifests/02-app/` для развёртывания приложения:
-```bash
-kubectl apply -f manifests/02-app/
-```
-
-
----
-
 ## Структура проекта
 
 ```text
 manifests
-├── 00-metallb
-│   └── 00-ipadresspool.yml         # Создание пула IP-адресов для выделения MetalLB
-├── 01-gatewayapi
+├── 00-gatewayapi
 │   ├── 00-namespace.yml            # Создание отдельного неймспейса networking
 │   ├── 01-gatewayClass.yml         # Объявление провайдера GatewayAPI
 │   └── 02-gateway.yml              # Создание точки входа в кластер
-├── 02-app
-│   ├── 00-namespace.yml            # Создание отдельного неймспейса для приложения
-│   ├── 01-deployment.yml           # Развёртывание самого приложения
-│   ├── 02-service.yml              # Публикация приложения внутри кластера
-│   ├── 03-hpa.yml                  # Создание механизма масштабирования приложения
-│   ├── 04-pdb.yml                  # Создание механизма минимальной доступности
-│   └── 05-httproute.yml            # Связка нашего Service с Gateway для запуска трафика
 └── report.md
 ```
 
@@ -82,14 +55,14 @@ manifests
 
 Точкой входа в приложение была выбрана схема **Edge Jumphost**:
 ```
-HTTPS --> Jumphost (Nginx) --> Wireguard --> 10.184.0.0/24 подсеть ВМ --> MetalLB chosen IP --> Cluster K8S
+HTTPS --> Jumphost (Nginx) --> Wireguard --> 10.184.0.0/24 подсеть ВМ --> NodePort:30080 --> Cluster K8S
 ```
 
 1. Был настроен домен `slugplay.space`, который указывает на арендованную российскую VPS - `Jumphost`
 2. С помощью `certbot` был выпущен сертификат для SSL протокола c терминацией на Jumphost
 3. На Jumphost запрос попадает в `Nginx` и уходит в `Wireguard` туннель с подсетью 10.200.0.0/32
 4. После прохода по туннелю запрос переходил на подсеть 10.184.0.0/24
-5. Запрос летит на IP, выбранный `MetalLB` (10.184.0.83 на данный момент и это захардкожено)
+5. Запрос летит на IP, любой ноды, а именно на порт 30800
 6. Таким образом траффик попадает в `Envoy GatewayAPI` и дальше по кластеру
 
 
