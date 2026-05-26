@@ -10,7 +10,7 @@ spec:
     path: manifests/00-gatewayapi
     repoURL: >-
       https://education-git.yadro.com/education/devops/2026/m.nasonov/currency-stack/infra.git
-    targetRevision: m.nasonov/deploy-to-k8s
+    targetRevision: main
   sources: []
   project: infra
   syncPolicy:

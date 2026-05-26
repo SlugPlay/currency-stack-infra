@@ -11,7 +11,7 @@ spec:
     path: manifests/01-argocd
     repoURL: >-
       https://education-git.yadro.com/education/devops/2026/m.nasonov/currency-stack/infra.git
-    targetRevision: m.nasonov/deploy-to-k8s
+    targetRevision: main
   sources: []
   project: infra
   syncPolicy:
